@@ -20,3 +20,7 @@ body {
 .btn-primary:hover{
 @apply opacity-90;
 }
+
+.t-color{
+  color: #627382;
+}

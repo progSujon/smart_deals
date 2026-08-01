@@ -1,10 +1,79 @@
 import React from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import { use } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate,Link } from "react-router-dom";
+import Swal from 'sweetalert2'
+import { useEffect,useState } from "react";
 
 const Register = () => {
-  const { signInWithGoogle,user } = use(AuthContext);
+  const { signInWithGoogle, createUser, user, logOut } = use(AuthContext);
+  const [redirect, setRedirect] = useState(false);
+
+
+
+const handleRegister = (e) => {
+  e.preventDefault();
+
+  const name = e.target.name.value;
+  const email = e.target.email.value;
+  const password = e.target.password.value;
+
+  createUser(email, password)
+    .then((result) => {
+      console.log("Account Created:", result.user);
+
+      const newUser = {
+        name,
+        email,
+        image: "https://i.ibb.co.com/KcsLGPp9/empty-user.jpg",
+      };
+      console.log(newUser);
+      
+      return fetch("http://localhost:3000/users", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(newUser),
+      });
+    })
+    .then((res) => res.json())
+    .then((data) => {
+      console.log("User saved in database:", data);
+      e.target.reset();
+      Swal.fire({
+  position: "top-end",
+  icon: "success",
+  title: "Your work has been saved",
+  showConfirmButton: false,
+  timer: 1500
+});
+
+if (user) {
+  return <Navigate to="/login" />;
+}
+
+
+    })
+
+    .catch((error) => {
+
+Swal.fire({
+  icon: "error",
+  title: "Oops...",
+  text: "This Email Already Use! Please Login",
+  footer: ` <div className="text-center">Already have an account? <Link className="text-primary" to="/Login">Login</Link></div>`
+});
+
+      <Navigate to={"/Login"}/>
+      console.log(error.code);
+      console.log(error.message);
+    });
+};
+
+
+
+  // signIn with google 
   const handleGoogleSignIn = () => {
     signInWithGoogle()
       .then((result) => {
@@ -29,7 +98,7 @@ const Register = () => {
         })
       })
       .catch((error) => {
-        console.log(error);
+        console.log('sujon',error);
       });
   };
 
@@ -47,21 +116,26 @@ const Register = () => {
     return <Navigate to={"/"}/>
   }
   return (
-    <div>
+    <div className="h-[80vh] flex items-center">
       <div className="card bg-base-100 mx-auto w-full max-w-sm shrink-0 shadow-2xl">
-        <h1 className="text-5xl font-bold">Register now!</h1>
+        <h1 className="text-5xl text-center font-bold">Register now!</h1>
 
         <div className="card-body">
-          <fieldset className="fieldset">
+          <form onSubmit={handleRegister} className="fieldset">
+
+            <label className="label">Name</label>
+            <input type="text" className="input" name="name" required placeholder="Name" />
             <label className="label">Email</label>
-            <input type="email" className="input" placeholder="Email" />
+            <input type="email" className="input" name="email" required placeholder="Email" />
             <label className="label">Password</label>
-            <input type="password" className="input" placeholder="Password" />
+            <input type="password" className="input" name="password" required placeholder="Password" />
             <div>
               <a className="link link-hover">Forgot password?</a>
             </div>
             <button className="btn btn-neutral mt-4">Register</button>
-          </fieldset>
+          </form>
+          <div className="text-center">Already have an account? <Link className="text-primary" to="/Login">Login</Link></div>
+          <div className='text-center px-2'>or</div>
           <button
             onClick={handleGoogleSignIn}
             className="btn bg-white text-black border-[#e5e5e5]"
@@ -93,7 +167,7 @@ const Register = () => {
                 ></path>
               </g>
             </svg>
-            Login with Google
+            SignIn with Google
           </button>
         </div>
       </div>

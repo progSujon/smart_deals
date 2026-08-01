@@ -17,7 +17,7 @@ const AllProducts = () => {
   }, []);
   return (
     <div>
-      <h2 className="text-5xl text-center">
+      <h2 className="text-5xl text-center mt-8 mb-8">
         ALL <span className="text-primary">Products</span>
       </h2>
       <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3" >

@@ -12,6 +12,9 @@ import Register from "./components/Register/Register.jsx";
 import MyProducts from "./components/MyProducts/MyProducts.jsx";
 import ProductDetails from "./components/ProductDetails/ProductDetails.jsx";
 import MyBids from "./components/MyBids/MyBids.jsx";
+import CreateProduct from "./components/CreateProduct/CreateProduct.jsx";
+import Login from "./components/Login/Login.jsx";
+import AuthLayout from "./components/RootLayout/AuthLayout.jsx";
 
 const router = createBrowserRouter([
   {
@@ -28,10 +31,13 @@ const router = createBrowserRouter([
           fetch(`http://localhost:3000/products/`),
         Component: AllProducts,
       },
-      {
-        path: "register",
-        Component: Register,
-      },
+      // {
+      //   path: "register",
+      //   Component: Register,
+      // },{
+      //   path:"/login",
+      //   Component:Login
+      // },
       {
         path: "/myProducts",
         Component: MyProducts,
@@ -41,10 +47,27 @@ const router = createBrowserRouter([
         Component: MyBids,
       },
       {
+        path: "/createProduct",
+        Component: CreateProduct,
+      },
+      {
         path: "productDetails/:id",
         loader: ({ params }) =>
           fetch(`http://localhost:3000/products/${params.id}`),
         Component: ProductDetails,
+      },
+    ],
+  },
+  {
+    element: <AuthLayout />,
+    children: [
+      {
+        path: "login",
+        element: <Login />,
+      },
+      {
+        path: "register",
+        element: <Register />,
       },
     ],
   },

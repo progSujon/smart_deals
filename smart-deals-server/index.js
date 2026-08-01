@@ -2,22 +2,20 @@ const express = require("express");
 const cors = require("cors");
 require('dotenv').config()
 const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
-console.log(process.env);
-
 
 const app = express();
 const port = process.env.PORT || 3000;
+
+console.log("DB_USER:", process.env.DB_USER);
+console.log("DB_PASS exists:", !!process.env.DB_PASS);
 
 //middle ware
 app.use(cors());
 app.use(express.json());
 
-// const dbUser = "smartdbuser";
-// const dbPass = "kuJ6xpP8fxQJtOsF";
 
-const uri = `mongodb+srv://${process.env.DB_USER}:${ process.env.DB_PASS}@cluster0.ivplppx.mongodb.net/?appName=Cluster0`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.ivplppx.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
-// const uri = `mongodb+srv://${dbUser}:${dbPass}@cluster0.ivplppx.mongodb.net/?appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -37,24 +35,6 @@ async function run() {
     const productsCollection = db.collection("products");
     const bidsCollection = db.collection("bids");
     const usersCollection = db.collection("users");
-
-    // app.post('/users',async (req,res) => {
-    //     const newUser = req.body;
-
-    //     const email = req.body.email;
-    //     const query = {email:email};
-    //     const exitingUser = await usersCollection.findOne(query)
-    //     if(exitingUser){
-    //         res.send({message:'user already exits. dont need to insert again'})
-    //     }
-    //     else{
-    //         const result = await usersCollection.insertOne(newUser);
-    //         res.send(result);
-    //     }
-
-    //     const result = await usersCollection.insertOne(newUser)
-    //     res.send(result);
-    // })
 
     app.post("/users", async (req, res) => {
       const newUser = req.body;
@@ -76,14 +56,20 @@ async function run() {
       res.send(result);
     });
 
-    app.get("/users", async (req, res) => {
-      const result = await usersCollection.find().toArray();
-      res.send(result);
-    });
+
+  app.get("/users", async (req, res) => {
+  const email = req.query.email;
+
+  if (email) {
+    const result = await usersCollection.findOne({ email });
+    return res.send(result);
+  }
+
+  const result = await usersCollection.find().toArray();
+  res.send(result);
+});
 
     app.get("/products", async (req, res) => {
-      // const projectFields = {title:1,price_min:1,price_max:1,image:1}
-      // const cursor = productsCollection.find().sort({price_min:1}).skip(2).limit(2).project(projectFields);
       console.log(req.query);
       const email = req.query.email;
       const quary = {};
@@ -105,32 +91,23 @@ async function run() {
     app.get("/products/:id", async (req, res) => {
       const id = req.params.id;
       console.log("ID",id);
+
+      const query = {
+  $or: [
+    { _id: id },
+    { _id: new ObjectId(id) }
+  ]
+};
       
-      // const quary = { _id: new ObjectId(id) };
-      const result = await productsCollection.findOne({_id:id});
+      const result = await productsCollection.findOne(query);
       console.log("RESULT:", result);
       res.send(result);
     });
 
-
-//   app.get("/products/:id", async (req, res) => {
-//   const id = req.params.id;
-
-
-//   const result2 = await productsCollection.findOne({
-//     _id: id,
-//   });
-//   console.log("String:", result2);
-
-//   res.send({
-//     string: result2,
-//   });
-// });
-
-
-
     app.post("/products", async (req, res) => {
       const newProduct = req.body;
+      newProduct.created_at = new Date()
+      newProduct.status = 'available'
       const result = await productsCollection.insertOne(newProduct);
       res.send(result);
     });
@@ -180,11 +157,19 @@ async function run() {
       res.send(result)
     })
 
+    // app.post("/bids", async (req, res) => {
+    //   const newBid = req.body;
+    //   const result = await bidsCollection.insertOne(newBid);
+    //   res.send(result);
+    // });
     app.post("/bids", async (req, res) => {
-      const newBid = req.body;
-      const result = await bidsCollection.insertOne(newBid);
-      res.send(result);
-    });
+  const bid = req.body;
+
+  bid.product = new ObjectId(bid.product);
+
+  const result = await bidsCollection.insertOne(bid);
+  res.send(result);
+});
 
 
 
